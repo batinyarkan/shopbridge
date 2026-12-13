@@ -1,0 +1,19 @@
+services:
+  shopbridge-bridge:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: shopbridge
+    restart: unless-stopped
+    ports:
+      # Strict localhost binding: ingress terminates via Tailscale Funnel / Cloudflare Tunnel / Reverse Proxy
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - ./data:/app/data
+    env_file:
+      - .env.example
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
