@@ -4,8 +4,8 @@ import tempfile
 import unittest
 
 from fastapi.testclient import TestClient
-from shopbridge.api.app import create_app
 
+from shopbridge.api.app import create_app
 from tests.test_idempotency_and_cutover import sample_order_payload
 from tests.test_security_and_contracts import make_test_settings
 

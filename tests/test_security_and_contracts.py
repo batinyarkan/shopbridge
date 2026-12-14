@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+
 from shopbridge.api.app import create_app
 from shopbridge.config import Settings
 
