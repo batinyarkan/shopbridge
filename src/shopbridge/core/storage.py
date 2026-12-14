@@ -186,8 +186,10 @@ class LedgerStorage:
         with self._lock:
             self._conn.execute(
                 """
-                INSERT INTO idempotency_records
-                    (idempotency_key, operation, payload_hash, status, response_json, error_message, created_at, updated_at)
+                INSERT INTO idempotency_records (
+                    idempotency_key, operation, payload_hash, status,
+                    response_json, error_message, created_at, updated_at
+                )
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(idempotency_key) DO UPDATE SET
                     status = excluded.status,
@@ -212,8 +214,10 @@ class LedgerStorage:
         with self._lock:
             self._conn.execute(
                 """
-                INSERT OR REPLACE INTO dlq_events
-                    (event_id, idempotency_key, operation, payload_json, failure_reason, retry_count, status, created_at)
+                INSERT OR REPLACE INTO dlq_events (
+                    event_id, idempotency_key, operation, payload_json,
+                    failure_reason, retry_count, status, created_at
+                )
                 VALUES (?, ?, ?, ?, ?, 0, 'PENDING_REPLAY', ?)
                 """,
                 (
@@ -247,17 +251,29 @@ class LedgerStorage:
                 ).fetchall()
             return [dict(r) for r in rows]
 
-    def update_dlq_status(self, event_id: str, *, status: str, increment_retry: bool = True) -> None:
+    def update_dlq_status(
+        self, event_id: str, *, status: str, increment_retry: bool = True
+    ) -> None:
+        now = utc_now_iso()
         with self._lock:
-            retry_expr = "retry_count + 1" if increment_retry else "retry_count"
-            self._conn.execute(
-                f"""
-                UPDATE dlq_events
-                SET status = ?, retry_count = {retry_expr}, last_replayed_at = ?
-                WHERE event_id = ?
-                """,
-                (status, utc_now_iso(), event_id),
-            )
+            if increment_retry:
+                self._conn.execute(
+                    """
+                    UPDATE dlq_events
+                    SET status = ?, retry_count = retry_count + 1, last_replayed_at = ?
+                    WHERE event_id = ?
+                    """,
+                    (status, now, event_id),
+                )
+            else:
+                self._conn.execute(
+                    """
+                    UPDATE dlq_events
+                    SET status = ?, last_replayed_at = ?
+                    WHERE event_id = ?
+                    """,
+                    (status, now, event_id),
+                )
             self._conn.commit()
 
     # --- Vendor Order & Inventory State ---
@@ -274,8 +290,10 @@ class LedgerStorage:
         with self._lock:
             self._conn.execute(
                 """
-                INSERT INTO vendor_order_snapshots
-                    (vendor, external_order_id, vendor_resource_id, total_cents, financial_status, payload_json, synced_at)
+                INSERT INTO vendor_order_snapshots (
+                    vendor, external_order_id, vendor_resource_id,
+                    total_cents, financial_status, payload_json, synced_at
+                )
                 VALUES (?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(vendor, external_order_id) DO UPDATE SET
                     vendor_resource_id = excluded.vendor_resource_id,

@@ -42,9 +42,7 @@ class ScopedMCPGateway:
         self._replay = replay
         self._metrics = metrics
 
-    def handle_rpc(
-        self, principal: PrincipalClaims, rpc_request: dict[str, Any]
-    ) -> dict[str, Any]:
+    def handle_rpc(self, principal: PrincipalClaims, rpc_request: dict[str, Any]) -> dict[str, Any]:
         rpc_id = rpc_request.get("id")
         method = rpc_request.get("method")
         params = rpc_request.get("params") or {}
@@ -125,9 +123,7 @@ class ScopedMCPGateway:
         self._metrics.inc("shopbridge_mcp_tool_calls_total", tool=tool_name)
         raw_result = self._dispatch_tool(principal, tool_name, arguments)
         final_result = (
-            raw_result
-            if principal.has_scope("mcp:pii:unmasked")
-            else redact_pii(raw_result)
+            raw_result if principal.has_scope("mcp:pii:unmasked") else redact_pii(raw_result)
         )
 
         return self._ok(

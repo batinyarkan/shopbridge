@@ -5,9 +5,9 @@ import tempfile
 import unittest
 
 from fastapi.testclient import TestClient
-
 from shopbridge.api.app import create_app
 from shopbridge.core.auth import compute_shopify_hmac_base64
+
 from tests.test_security_and_contracts import make_test_settings
 
 

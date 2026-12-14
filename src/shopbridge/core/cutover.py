@@ -59,10 +59,15 @@ class CutoverOrchestrator:
                 error_code="CUTOVER_INVALID_CANARY_PCT",
             )
 
-        pct = req.canary_percentage if req.target_phase == CutoverPhase.SHOPIFY_CANARY else (
-            100
-            if req.target_phase in (CutoverPhase.SHOPIFY_PRIMARY, CutoverPhase.LEGACY_DECOMMISSIONED)
-            else 0
+        pct = (
+            req.canary_percentage
+            if req.target_phase == CutoverPhase.SHOPIFY_CANARY
+            else (
+                100
+                if req.target_phase
+                in (CutoverPhase.SHOPIFY_PRIMARY, CutoverPhase.LEGACY_DECOMMISSIONED)
+                else 0
+            )
         )
         new_state = CutoverState(
             phase=req.target_phase,
@@ -72,7 +77,9 @@ class CutoverOrchestrator:
             reason=req.reason,
         )
         self._storage.save_cutover_state(new_state)
-        self._metrics.inc("shopbridge_cutover_transitions_total", target_phase=req.target_phase.value)
+        self._metrics.inc(
+            "shopbridge_cutover_transitions_total", target_phase=req.target_phase.value
+        )
         logger.info(
             "Cutover phase transitioned",
             extra={

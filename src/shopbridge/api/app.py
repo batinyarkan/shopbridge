@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import ipaddress
 import re
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import AsyncIterator
 
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import PlainTextResponse
@@ -147,4 +147,3 @@ def str_json(payload: dict) -> str:
     import json
 
     return json.dumps(payload)
-

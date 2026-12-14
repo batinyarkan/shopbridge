@@ -29,7 +29,9 @@ class ProblemDetailsError(Exception):
         self.detail = detail
         self.error_code = error_code
         self.retryable = retryable
-        self.problem_type = problem_type or f"https://shopbridge.internal/errors/{error_code.lower()}"
+        self.problem_type = (
+            problem_type or f"https://shopbridge.internal/errors/{error_code.lower()}"
+        )
         self.extensions = extensions or {}
 
     def to_payload(self, instance: str) -> dict[str, Any]:
@@ -49,9 +51,7 @@ class ProblemDetailsError(Exception):
 
 def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(ProblemDetailsError)
-    async def handle_problem_details(
-        request: Request, exc: ProblemDetailsError
-    ) -> JSONResponse:
+    async def handle_problem_details(request: Request, exc: ProblemDetailsError) -> JSONResponse:
         return JSONResponse(
             status_code=exc.status,
             content=exc.to_payload(str(request.url.path)),

@@ -3,8 +3,9 @@ from __future__ import annotations
 import hashlib
 import json
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any
 
 from shopbridge.core.errors import ProblemDetailsError
 from shopbridge.core.observability import MetricsRegistry, get_structured_logger

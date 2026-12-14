@@ -41,9 +41,7 @@ class Settings:
         )
     )
     jwt_issuer: str = field(default_factory=lambda: os.getenv("JWT_ISSUER", "shopbridge-auth"))
-    jwt_audience: str = field(
-        default_factory=lambda: os.getenv("JWT_AUDIENCE", "shopbridge")
-    )
+    jwt_audience: str = field(default_factory=lambda: os.getenv("JWT_AUDIENCE", "shopbridge"))
     shopify_webhook_secret: str = field(
         default_factory=lambda: os.getenv(
             "SHOPIFY_WEBHOOK_SECRET", "dev-shopify-hmac-secret-rotate-in-prod"
